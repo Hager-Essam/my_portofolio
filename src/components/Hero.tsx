@@ -69,15 +69,16 @@ const Hero = () => {
         </motion.p>
 
         <motion.div className="hero-buttons" variants={itemVariants}>
-          <motion.button
+          <motion.a
+            href="/Hager-Essam-CV.pdf"
+            download="Hager-Essam-CV.pdf"
             className="btn btn-primary"
             whileHover={{ scale: 1.05, boxShadow: '0 10px 40px rgba(6, 182, 212, 0.4)' }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => window.open('/resume.pdf', '_blank')}
           >
             <span>DOWNLOAD CV</span>
             <span className="btn-icon">↓</span>
-          </motion.button>
+          </motion.a>
 
           <motion.button
             className="btn btn-secondary"

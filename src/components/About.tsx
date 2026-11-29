@@ -79,14 +79,15 @@ const About = () => {
               </div>
             </div>
 
-            <motion.button
+            <motion.a
               className="btn btn-primary"
+              href="/Hager-Essam-CV.pdf"
+              download="Hager-Essam-CV.pdf"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => window.open('/resume.pdf', '_blank')}
             >
               Download Resume
-            </motion.button>
+            </motion.a>
           </motion.div>
         </div>
       </motion.div>
