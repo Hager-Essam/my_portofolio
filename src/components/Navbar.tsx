@@ -79,8 +79,10 @@ const Navbar = ({ activeSection }: NavbarProps) => {
         </div>
 
         <button
-          className="mobile-menu-button"
+          className={`mobile-menu-button ${mobileMenuOpen ? 'open' : ''}`}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileMenuOpen}
         >
           <span></span>
           <span></span>

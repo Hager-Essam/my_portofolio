@@ -236,60 +236,83 @@
 
 @media (max-width: 768px) {
   .hero {
-    padding: 80px 20px 50px;
+    min-height: auto;
+    padding: 8px 0 32px;
   }
 
-  .hero-title {
-    font-size: 2rem;
-  }
-
-  .hero-description {
-    font-size: 1rem;
+  .profile-image-container {
+    margin-bottom: 24px;
   }
 
   .profile-image {
-    width: 150px;
-    height: 150px;
+    width: 140px;
+    height: 140px;
+  }
+
+  .hero-title {
+    font-size: 1.85rem;
+    line-height: 1.25;
+    margin-bottom: 18px;
+  }
+
+  .hero-description {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    margin-bottom: 26px;
   }
 
   .hero-buttons {
+    gap: 12px;
+    margin-bottom: 26px;
     flex-direction: column;
     align-items: center;
   }
 
   .btn {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
     justify-content: center;
+    padding: 13px 24px;
   }
 
   .hero-badges {
-    gap: 10px;
+    gap: 8px;
+    margin-bottom: 26px;
   }
 
   .badge {
-    font-size: 0.85rem;
-    padding: 7px 15px;
+    font-size: 0.82rem;
+    padding: 7px 13px;
   }
 
   .social-icon {
-    width: 44px;
-    height: 44px;
-    font-size: 1.2rem;
+    width: 42px;
+    height: 42px;
+    font-size: 1.15rem;
   }
 }
 
 @media (max-width: 480px) {
   .hero-title {
-    font-size: 1.6rem;
+    font-size: 1.65rem;
   }
 
   .profile-image {
-    width: 130px;
-    height: 130px;
+    width: 122px;
+    height: 122px;
   }
 
   .hero-description {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .hero-badges {
+    gap: 7px;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    padding: 6px 12px;
   }
 }

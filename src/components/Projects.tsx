@@ -188,7 +188,10 @@ const Projects = () => {
                     <div className="project-overlay">
                       <h3 className="project-title-overlay">{project.title}</h3>
                       <button className="view-details-btn">
-                        Click to view full project details →
+                        <span className="view-details-full">
+                          Click to view full project details →
+                        </span>
+                        <span className="view-details-short">View details →</span>
                       </button>
                     </div>
                   </div>

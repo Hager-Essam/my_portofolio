@@ -167,13 +167,50 @@
 }
 
 @media (max-width: 768px) {
-  .contact-form {
-    padding: 25px;
+  .contact-intro {
+    margin-bottom: 30px;
+  }
+
+  .contact-intro p {
+    font-size: 1.05rem;
+    line-height: 1.7;
   }
 
   .contact-methods {
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .contact-method {
+    padding: 14px;
     gap: 12px;
+  }
+
+  .method-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    font-size: 1.05rem;
+  }
+
+  .contact-form {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    padding: 13px;
+  }
+
+  .submit-btn {
+    padding: 14px;
+    font-size: 1rem;
   }
 
   .method-value {
@@ -185,5 +222,11 @@
 
   .method-arrow {
     display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .method-value {
+    font-size: 0.78rem;
   }
 }

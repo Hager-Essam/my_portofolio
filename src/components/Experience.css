@@ -269,7 +269,7 @@
 
 @media (max-width: 768px) {
   .experience {
-    padding: 60px 16px;
+    padding: 56px 8px 40px;
   }
 
   .experience-subtitle {
@@ -631,5 +631,19 @@ section#experience {
   #experience .section-title {
     font-size: 1.7rem;
     margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  #experience .section-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  section#experience {
+    min-height: auto;
+    padding: 0 16px;
+    scroll-margin-top: 72px;
   }
 }
