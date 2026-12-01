@@ -1,5 +1,5 @@
 .contact {
-  padding: 80px 20px;
+  padding: 0;
 }
 
 .contact-content {
@@ -9,28 +9,49 @@
 
 .contact-intro {
   text-align: center;
-  margin-bottom: 50px;
+  margin-bottom: 40px;
+}
+
+.contact-cta {
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.28;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.contact-cta span {
+  background: var(--accent-gradient);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 12s ease infinite;
 }
 
 .contact-intro p {
-  font-size: 1.2rem;
+  font-size: 0.98rem;
   color: var(--text-secondary);
-  line-height: 1.8;
+  line-height: 1.75;
+  max-width: 580px;
+  margin: 0 auto;
 }
 
 .contact-methods {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 40px;
+  gap: 12px;
+  margin-bottom: 32px;
 }
 
 .contact-method {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 15px 17px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 14px;
@@ -44,20 +65,25 @@
 
 .contact-method:hover {
   border-color: var(--accent-primary);
-  box-shadow: 0 12px 28px rgba(6, 182, 212, 0.16);
+  box-shadow: 0 14px 30px rgba(244, 114, 182, 0.14);
 }
 
 .method-icon {
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
+  background: var(--accent-cta);
   border-radius: 12px;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: white;
+  transition: transform 0.35s var(--ease-out-expo);
+}
+
+.contact-method:hover .method-icon {
+  transform: translateY(-2px) scale(1.05);
 }
 
 .method-body {
@@ -66,14 +92,14 @@
 }
 
 .method-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
   margin-bottom: 2px;
   color: var(--text-primary);
 }
 
 .method-value {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -85,10 +111,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--text-secondary);
   opacity: 0.45;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .contact-method:hover .method-arrow {
@@ -97,37 +123,38 @@
   transform: translateX(3px);
 }
 
+/* ---------- Form ---------- */
+
 .contact-form {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  padding: 40px;
+  padding: 32px;
   backdrop-filter: blur(10px);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.contact-form:focus-within {
+  border-color: rgba(244, 114, 182, 0.4);
+  box-shadow: 0 18px 50px rgba(20, 9, 26, 0.28), 0 0 0 1px rgba(244, 114, 182, 0.1);
 }
 
 .form-group {
-  margin-bottom: 25px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--text-primary);
+  position: relative;
+  margin-bottom: 18px;
 }
 
 .form-group input,
 .form-group textarea {
   width: 100%;
-  padding: 15px;
+  padding: 23px 15px 9px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   font-size: 1rem;
   color: var(--text-primary);
   font-family: inherit;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .form-group input:focus,
@@ -135,63 +162,159 @@
   outline: none;
   border-color: var(--accent-primary);
   background: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.1);
+}
+
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-tertiary) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.form-group label {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.22s var(--ease-out-expo), color 0.22s ease;
+}
+
+.form-group input:focus + label,
+.form-group input:not(:placeholder-shown) + label,
+.form-group textarea:focus + label,
+.form-group textarea:not(:placeholder-shown) + label {
+  transform: translateY(-9px) scale(0.72);
+  color: var(--accent-primary);
 }
 
 .form-group textarea {
   resize: vertical;
-  min-height: 150px;
+  min-height: 138px;
+  line-height: 1.6;
 }
 
 .submit-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  padding: 15px;
-  background: var(--accent-gradient);
+  padding: 14px;
+  background: var(--accent-cta);
   border: none;
   border-radius: 10px;
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+  transition: box-shadow 0.3s ease;
+  box-shadow: 0 4px 20px rgba(244, 114, 182, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.submit-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.submit-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.submit-btn:hover::after {
+  transform: translateX(130%);
 }
 
 .submit-btn:hover {
-  box-shadow: 0 6px 30px rgba(59, 130, 246, 0.5);
-  transform: translateY(-2px);
+  box-shadow: 0 10px 34px rgba(244, 114, 182, 0.42);
 }
 
-.submit-btn:active {
-  transform: translateY(0);
+.submit-btn svg {
+  font-size: 0.82rem;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+.submit-btn:hover svg {
+  transform: translateX(4px);
+}
+
+.form-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.form-status {
+  min-height: 1.2em;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #34d399;
+}
+
+.form-status:not(:empty) {
+  animation: statusIn 0.45s var(--ease-out-expo);
+}
+
+@keyframes statusIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (max-width: 768px) {
   .contact-intro {
-    margin-bottom: 30px;
+    margin-bottom: 26px;
+  }
+
+  .contact-cta {
+    font-size: 1.35rem;
   }
 
   .contact-intro p {
-    font-size: 1.05rem;
-    line-height: 1.7;
+    font-size: 0.93rem;
+    line-height: 1.65;
   }
 
   .contact-methods {
     grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 28px;
+    gap: 9px;
+    margin-bottom: 22px;
   }
 
   .contact-method {
-    padding: 14px;
+    padding: 13px;
     gap: 12px;
   }
 
   .method-icon {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-    font-size: 1.05rem;
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 1rem;
   }
 
   .contact-form {
@@ -200,24 +323,34 @@
   }
 
   .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 
   .form-group input,
   .form-group textarea {
-    padding: 13px;
+    padding: 21px 13px 8px;
+  }
+
+  .form-group label {
+    left: 14px;
+    top: 14px;
+    font-size: 0.9rem;
+  }
+
+  .form-group textarea {
+    min-height: 120px;
   }
 
   .submit-btn {
-    padding: 14px;
-    font-size: 1rem;
+    padding: 13px;
+    font-size: 0.95rem;
   }
 
   .method-value {
     white-space: normal;
     overflow-wrap: anywhere;
     line-height: 1.4;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
   .method-arrow {
@@ -227,6 +360,22 @@
 
 @media (max-width: 340px) {
   .method-value {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit-btn svg,
+  .contact-method:hover .method-icon {
+    transform: none;
+  }
+
+  .contact-cta span,
+  .form-status:not(:empty) {
+    animation: none;
+  }
+
+  .contact-form {
+    transition: none;
   }
 }

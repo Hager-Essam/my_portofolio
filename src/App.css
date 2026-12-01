@@ -32,42 +32,142 @@ section {
   justify-content: center;
   padding: 120px 20px 80px;
   position: relative;
+  overflow: hidden;
   background-color: var(--bg-primary);
   transition: background-color 0.3s ease;
+  scroll-margin-top: 88px;
+}
+
+/* Slow ambient light behind every section */
+main section::after {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(30% 32% at 22% 26%, rgba(244, 114, 182, 0.15), transparent 70%),
+    radial-gradient(32% 34% at 80% 74%, rgba(167, 139, 250, 0.14), transparent 70%),
+    radial-gradient(24% 26% at 68% 16%, rgba(251, 113, 133, 0.09), transparent 70%);
+  animation: auraFloat 30s var(--ease-in-out-soft) infinite alternate;
+  will-change: transform;
+}
+
+main section#home::after {
+  display: none;
+}
+
+:root[data-theme='light'] main section::after {
+  opacity: 0.6;
+}
+
+@keyframes auraFloat {
+  from {
+    transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(-1deg);
+  }
+  to {
+    transform: translate3d(2.5%, 2%, 0) scale(1.08) rotate(2deg);
+  }
+}
+
+section#home {
+  padding: 0;
+}
+
+section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1080px, 88%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+  pointer-events: none;
+}
+
+section#home::before {
+  display: none;
 }
 
 section:nth-child(even) {
   background-color: var(--bg-secondary);
 }
 
+/* ---------- Type reveal primitives ---------- */
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+
+.split-words {
+  display: inline;
+}
+
+.split-word {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  margin-right: 0.26em;
+}
+
+.split-word:last-child {
+  margin-right: 0;
+}
+
+.split-word-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
 /* Scroll to top button */
 .scroll-to-top {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 50px;
-  height: 50px;
+  bottom: 28px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--accent-gradient);
-  border: none;
+  background: var(--accent-cta);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: white;
-  font-size: 24px;
+  font-size: 0.88rem;
   cursor: pointer;
   z-index: 1000;
-  box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+  box-shadow: 0 8px 26px rgba(244, 114, 182, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
 
 .scroll-to-top:hover {
-  box-shadow: 0 6px 30px rgba(6, 182, 212, 0.6);
-  transform: scale(1.1);
+  box-shadow: 0 12px 34px rgba(244, 114, 182, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top {
+    transition: none;
+  }
+
+  main section::after {
+    animation: none;
+  }
 }
 
 /* Container */
 .container {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
@@ -76,14 +176,24 @@ section:nth-child(even) {
 
 /* Section Title */
 .section-title {
-  font-size: 3rem;
+  font-size: clamp(2.1rem, 4vw, 3rem);
   font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   margin-bottom: 60px;
   text-align: center;
   background: var(--accent-gradient);
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: gradient-shift 16s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-title {
+    animation: none;
+  }
 }
 
 /* Responsive */
@@ -91,6 +201,11 @@ section:nth-child(even) {
   section {
     padding: 76px 16px 52px;
     min-height: auto;
+    scroll-margin-top: 72px;
+  }
+
+  section#home {
+    padding: 0;
   }
 
   .container {
@@ -99,7 +214,13 @@ section:nth-child(even) {
 
   .section-title {
     font-size: 2rem;
+    letter-spacing: -0.025em;
     margin-bottom: 32px;
+  }
+
+  .section-heading {
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .scroll-to-top {

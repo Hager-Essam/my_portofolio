@@ -1,4 +1,4 @@
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Keyboard } from 'swiper/modules';
@@ -11,6 +11,7 @@ import {
   FaTrophy,
   FaUniversity,
 } from 'react-icons/fa';
+import { EASE_OUT_EXPO, fadeUpItem, staggerContainer, MaskedLine, SplitWords } from './motion/Reveal';
 import 'swiper/css';
 import './Experience.css';
 
@@ -23,6 +24,7 @@ type SliderApi = {
 const Experience = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const reducedMotion = useReducedMotion();
   const [swiperApi, setSwiperApi] = useState<SliderApi | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -65,44 +67,33 @@ const Experience = () => {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
+  const progress = entries.length > 1 ? activeIndex / (entries.length - 1) : 0;
 
   return (
     <div className="experience container" ref={ref}>
       <motion.div
-        variants={containerVariants}
+        variants={staggerContainer(0.1)}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
       >
-        <motion.h2 className="section-title" variants={itemVariants}>
-          Education &amp; Experience
-        </motion.h2>
+        <div className="section-heading">
+          <motion.span className="eyebrow" variants={fadeUpItem}>
+            <span className="eyebrow-index">04</span>
+            Background
+          </motion.span>
+          <h2 className="section-title">
+            <MaskedLine delay={0.08}>Education &amp; Experience</MaskedLine>
+          </h2>
+        </div>
 
-        <motion.p className="experience-subtitle" variants={itemVariants}>
-          Training programs and academic milestones that shaped how I build software.
-          Drag the cards, swipe, or use the arrows to explore.
-        </motion.p>
+        <p className="experience-subtitle">
+          <SplitWords
+            text="Training programs and academic milestones that shaped how I build software. Drag the cards, swipe, or use the arrows to explore."
+            delay={0.12}
+          />
+        </p>
 
-        <motion.div className="experience-slider" variants={itemVariants}>
+        <motion.div className="experience-slider" variants={fadeUpItem}>
           <Swiper
             modules={[Autoplay, Keyboard]}
             slidesPerView={1}
@@ -112,7 +103,11 @@ const Experience = () => {
             grabCursor={true}
             speed={650}
             keyboard={{ enabled: true }}
-            autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+            autoplay={
+              reducedMotion
+                ? false
+                : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }
+            }
             onSwiper={(swiper) => setSwiperApi(swiper)}
             onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
             className="experience-swiper"
@@ -162,18 +157,41 @@ const Experience = () => {
             ))}
           </Swiper>
 
-          <div className="slider-controls">
-            <div className="slider-dots">
-              {entries.map((entry, index) => (
-                <button
-                  key={entry.title}
-                  type="button"
-                  className={`slider-dot ${index === activeIndex ? 'active' : ''}`}
-                  onClick={() => swiperApi?.slideTo(index)}
-                  aria-label={`Go to ${entry.title}`}
-                  aria-current={index === activeIndex}
+          <div className="experience-controls">
+            <div
+              className="experience-timeline"
+              role="tablist"
+              aria-label="Education and experience entries"
+            >
+              <div className="timeline-track" aria-hidden="true">
+                <motion.span
+                  className="timeline-fill"
+                  initial={false}
+                  animate={{ scaleX: progress }}
+                  transition={{ duration: reducedMotion ? 0 : 0.5, ease: EASE_OUT_EXPO }}
                 />
-              ))}
+              </div>
+
+              <div className="timeline-nodes">
+                {entries.map((entry, index) => (
+                  <button
+                    key={entry.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === activeIndex}
+                    aria-label={`Go to ${entry.title}`}
+                    className={`timeline-node ${index === activeIndex ? 'active' : ''} ${
+                      index < activeIndex ? 'passed' : ''
+                    }`}
+                    onClick={() => swiperApi?.slideTo(index)}
+                  >
+                    <span className="timeline-node-dot" aria-hidden="true" />
+                    <span className="timeline-node-label">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="slider-arrows">

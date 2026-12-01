@@ -1,41 +1,53 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaArrowRight } from 'react-icons/fa';
+import { fadeUpItem, staggerContainer, MaskedLine } from './motion/Reveal';
 import './Contact.css';
+
+const CONTACT_EMAIL = 'hageressam23720@gmail.com';
 
 const Contact = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const reducedMotion = useReducedMotion();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: '',
   });
+  const [status, setStatus] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission here
-    console.log('Form submitted:', formData);
-    alert('Thank you! Your message has been sent.');
-    setFormData({ name: '', email: '', subject: '', message: '' });
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const subject = formData.subject.trim() || `Portfolio inquiry from ${formData.name}`;
+    const body = `${formData.message}\n\n— ${formData.name}\n${formData.email}`;
+    const url =
+      'https://mail.google.com/mail/?view=cm&fs=1' +
+      `&to=${encodeURIComponent(CONTACT_EMAIL)}` +
+      `&su=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setStatus('Gmail opened in a new tab — your message is ready to send.');
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [event.target.name]: event.target.value,
     });
+    if (status) setStatus('');
   };
 
   const contactMethods = [
     {
       icon: <FaEnvelope />,
       title: 'Email',
-      value: 'hageressam23720@gmail.com',
-      display: 'hageressam23720@gmail.com',
-      link: 'https://mail.google.com/mail/?view=cm&fs=1&to=hageressam23720@gmail.com&su=Portfolio%20Inquiry',
+      value: CONTACT_EMAIL,
+      display: CONTACT_EMAIL,
+      link: `https://mail.google.com/mail/?view=cm&fs=1&to=${CONTACT_EMAIL}&su=Portfolio%20Inquiry`,
     },
     {
       icon: <FaPhone />,
@@ -60,56 +72,45 @@ const Contact = () => {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
-
   return (
     <div className="contact container" ref={ref}>
       <motion.div
-        variants={containerVariants}
+        variants={staggerContainer(0.09)}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
       >
-        <motion.h2 className="section-title" variants={itemVariants}>
-          Get In Touch
-        </motion.h2>
+        <div className="section-heading">
+          <motion.span className="eyebrow" variants={fadeUpItem}>
+            <span className="eyebrow-index">05</span>
+            Contact
+          </motion.span>
+          <h2 className="section-title">
+            <MaskedLine delay={0.08}>Get In Touch</MaskedLine>
+          </h2>
+        </div>
 
         <div className="contact-content">
-          <motion.div className="contact-intro" variants={itemVariants}>
+          <motion.div className="contact-intro" variants={fadeUpItem}>
+            <h3 className="contact-cta">
+              Have a project in mind?
+              <br />
+              <span>Let&rsquo;s build it together.</span>
+            </h3>
             <p>
-              I'm always interested in hearing about new projects and opportunities.
-              Whether you have a question or just want to say hi, feel free to reach out!
+              I&rsquo;m always interested in hearing about new projects and opportunities.
+              Whether you have a question or just want to say hi, feel free to reach out.
             </p>
           </motion.div>
 
-          <div className="contact-methods">
-            {contactMethods.map((method, index) => (
-              
+          <motion.div className="contact-methods" variants={staggerContainer(0.07, 0.08)}>
+            {contactMethods.map((method) => (
               <motion.a
-                key={index}
+                key={method.title}
                 href={method.link}
                 className="contact-method"
                 title={method.value}
-                variants={itemVariants}
-                whileHover={{ y: -4 }}
+                variants={fadeUpItem}
+                whileHover={reducedMotion ? undefined : { y: -3 }}
                 target={method.link.startsWith('http') ? '_blank' : undefined}
                 rel={method.link.startsWith('http') ? 'noopener noreferrer' : undefined}
               >
@@ -122,17 +123,11 @@ const Contact = () => {
                   <FaArrowRight />
                 </span>
               </motion.a>
-
             ))}
-          </div>
+          </motion.div>
 
-          <motion.form
-            className="contact-form"
-            onSubmit={handleSubmit}
-            variants={itemVariants}
-          >
+          <motion.form className="contact-form" onSubmit={handleSubmit} variants={fadeUpItem}>
             <div className="form-group">
-              <label htmlFor="name">Your Name</label>
               <input
                 type="text"
                 id="name"
@@ -140,12 +135,13 @@ const Contact = () => {
                 value={formData.name}
                 onChange={handleChange}
                 required
-                placeholder="John Doe"
+                placeholder=" "
+                autoComplete="name"
               />
+              <label htmlFor="name">Your Name</label>
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">Your Email</label>
               <input
                 type="email"
                 id="email"
@@ -153,12 +149,13 @@ const Contact = () => {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                placeholder="john@example.com"
+                placeholder=" "
+                autoComplete="email"
               />
+              <label htmlFor="email">Your Email</label>
             </div>
 
             <div className="form-group">
-              <label htmlFor="subject">Subject</label>
               <input
                 type="text"
                 id="subject"
@@ -166,30 +163,40 @@ const Contact = () => {
                 value={formData.subject}
                 onChange={handleChange}
                 required
-                placeholder="Project Inquiry"
+                placeholder=" "
               />
+              <label htmlFor="subject">Subject</label>
             </div>
 
             <div className="form-group">
-              <label htmlFor="message">Message</label>
               <textarea
                 id="message"
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
                 required
-                placeholder="Tell me about your project..."
+                placeholder=" "
               ></textarea>
+              <label htmlFor="message">Message</label>
             </div>
 
             <motion.button
               type="submit"
               className="submit-btn"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={reducedMotion ? undefined : { y: -2 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.99 }}
             >
-              Send Message
+              <span>Send Message</span>
+              <FaArrowRight aria-hidden="true" />
             </motion.button>
+
+            <p className="form-note">
+              This opens Gmail with your message ready to send.
+            </p>
+
+            <p className="form-status" role="status" aria-live="polite">
+              {status}
+            </p>
           </motion.form>
         </div>
       </motion.div>
