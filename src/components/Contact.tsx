@@ -1,10 +1,31 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { useRef, useState } from 'react';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaArrowRight } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import {
+  FaEnvelope,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaLinkedin,
+  FaArrowRight,
+  FaRegCopy,
+  FaCheck,
+  FaRegPaperPlane,
+} from 'react-icons/fa';
 import { fadeUpItem, staggerContainer, MaskedLine } from './motion/Reveal';
 import './Contact.css';
 
 const CONTACT_EMAIL = 'hageressam23720@gmail.com';
+
+const TERMINAL_LINES = [
+  { kind: 'prompt', text: 'whoami' },
+  { kind: 'output', text: 'Hager Essam · Software Engineer & Full-Stack Developer' },
+  { kind: 'prompt', text: 'cat availability.txt' },
+  { kind: 'output', text: 'Open to full-stack roles, freelance work, and collaborations.' },
+  { kind: 'output', text: 'Based in Giza, Egypt · replies within 24 hours.' },
+  { kind: 'prompt', text: 'echo $EMAIL' },
+  { kind: 'output', text: CONTACT_EMAIL, strong: true },
+] as const;
+
+const TOTAL_CHARS = TERMINAL_LINES.reduce((sum, line) => sum + line.text.length, 0);
 
 const Contact = () => {
   const ref = useRef(null);
@@ -17,6 +38,76 @@ const Contact = () => {
     message: '',
   });
   const [status, setStatus] = useState('');
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const terminalInView = useInView(terminalRef, { once: true, amount: 0.3 });
+  const [typedChars, setTypedChars] = useState(0);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  // Typewriter for the contact terminal. Runs once it scrolls into view and
+  // falls back to the finished text so the screen can never stay blank.
+  useEffect(() => {
+    if (reducedMotion) {
+      setTypedChars(TOTAL_CHARS);
+      return;
+    }
+
+    const fallback = window.setTimeout(
+      () => setTypedChars((current) => Math.max(current, TOTAL_CHARS)),
+      8000,
+    );
+
+    if (!terminalInView) {
+      return () => window.clearTimeout(fallback);
+    }
+
+    let current = 0;
+    const timer = window.setInterval(() => {
+      current = Math.min(TOTAL_CHARS, current + 2);
+      setTypedChars(current);
+      if (current >= TOTAL_CHARS) window.clearInterval(timer);
+    }, 22);
+
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(fallback);
+    };
+  }, [terminalInView, reducedMotion]);
+
+  useEffect(() => {
+    if (copyState === 'idle') return;
+    const timer = window.setTimeout(() => setCopyState('idle'), 2400);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopyState('copied');
+    } catch {
+      const helper = document.createElement('textarea');
+      helper.value = CONTACT_EMAIL;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(helper);
+      setCopyState(ok ? 'copied' : 'error');
+    }
+  };
+
+  const jumpToForm = () => {
+    const input = document.getElementById('name') as HTMLInputElement | null;
+    input?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+    window.setTimeout(
+      () => input?.focus({ preventScroll: true }),
+      reducedMotion ? 0 : 450,
+    );
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -72,6 +163,18 @@ const Contact = () => {
     },
   ];
 
+  let consumed = 0;
+  const terminalRows = TERMINAL_LINES.map((line, index) => {
+    const start = consumed;
+    consumed += line.text.length;
+    const visible = Math.max(0, Math.min(line.text.length, typedChars - start));
+    return { line, index, visible };
+  }).filter((row) => row.visible > 0);
+
+  const typingIndex =
+    terminalRows.find((row) => row.visible < row.line.text.length)?.index ?? -1;
+  const terminalComplete = typedChars >= TOTAL_CHARS;
+
   return (
     <div className="contact container" ref={ref}>
       <motion.div
@@ -99,6 +202,85 @@ const Contact = () => {
             <p>
               I&rsquo;m always interested in hearing about new projects and opportunities.
               Whether you have a question or just want to say hi, feel free to reach out.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="contact-terminal"
+            variants={fadeUpItem}
+            role="region"
+            aria-label="Contact terminal"
+          >
+            <span className="terminal-glow" aria-hidden="true" />
+            <div className="terminal-screen" ref={terminalRef}>
+              <div className="terminal-bar" aria-hidden="true">
+                <span className="terminal-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="terminal-path">hager@portfolio: ~/contact</span>
+                <span className="terminal-live">
+                  <i />
+                  online
+                </span>
+              </div>
+
+              <div className="terminal-body" aria-hidden="true">
+                {terminalRows.map(({ line, index, visible }) => (
+                  <p
+                    key={index}
+                    className={`terminal-line terminal-line-${line.kind}${
+                      'strong' in line && line.strong ? ' is-strong' : ''
+                    }`}
+                  >
+                    {line.kind === 'prompt' && (
+                      <span className="terminal-prompt">➜ ~</span>
+                    )}
+                    <span className="terminal-text">{line.text.slice(0, visible)}</span>
+                    {typingIndex === index && <span className="terminal-caret" />}
+                  </p>
+                ))}
+                {terminalComplete && (
+                  <p className="terminal-line terminal-line-prompt">
+                    <span className="terminal-prompt">➜ ~</span>
+                    <span className="terminal-caret" />
+                  </p>
+                )}
+              </div>
+
+              <div className="terminal-actions">
+                <button
+                  type="button"
+                  className={`terminal-action terminal-action-primary${
+                    copyState === 'copied' ? ' is-copied' : ''
+                  }`}
+                  onClick={copyEmail}
+                >
+                  {copyState === 'copied' ? (
+                    <FaCheck aria-hidden="true" />
+                  ) : (
+                    <FaRegCopy aria-hidden="true" />
+                  )}
+                  {copyState === 'copied'
+                    ? 'Copied!'
+                    : copyState === 'error'
+                      ? 'Copy failed'
+                      : 'Copy email'}
+                </button>
+                <button type="button" className="terminal-action" onClick={jumpToForm}>
+                  <FaRegPaperPlane aria-hidden="true" />
+                  Start a message
+                </button>
+                <span className="sr-only" aria-live="polite">
+                  {copyState === 'copied' ? 'Email address copied to clipboard' : ''}
+                </span>
+              </div>
+            </div>
+            <p className="sr-only">
+              Terminal: Hager Essam, Software Engineer and Full-Stack Developer. Open to
+              full-stack roles, freelance work, and collaborations. Based in Giza, Egypt,
+              replies within 24 hours. Email {CONTACT_EMAIL}.
             </p>
           </motion.div>
 
